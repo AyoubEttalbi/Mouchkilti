@@ -27,7 +27,9 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -47,6 +49,7 @@ public class AddSignalementActivity extends BaseActivity {
     private ImageView ivPhotoPreview;
     private String selectedDate;
     private String selectedImageUri;
+    private Uri cameraPhotoUri;
 
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -59,6 +62,15 @@ public class AddSignalementActivity extends BaseActivity {
                                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     } catch (SecurityException ignored) {
                     }
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePhotoLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), taken -> {
+                if (taken && cameraPhotoUri != null) {
+                    selectedImageUri = cameraPhotoUri.toString();
+                    ivPhotoPreview.setImageURI(cameraPhotoUri);
+                    ivPhotoPreview.setVisibility(View.VISIBLE);
                 }
             });
 
@@ -89,7 +101,7 @@ public class AddSignalementActivity extends BaseActivity {
         selectedDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
         tvDateAffichee.setText("Date : " + selectedDate);
 
-        btnPhoto.setOnClickListener(v -> pickImage.launch("image/*"));
+        btnPhoto.setOnClickListener(v -> showPhotoSourceDialog());
 
         btnDate.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
@@ -134,6 +146,27 @@ public class AddSignalementActivity extends BaseActivity {
                     .setNegativeButton("Annuler", null)
                     .show();
         });
+    }
+
+    private void showPhotoSourceDialog() {
+        CharSequence[] options = {
+                getString(R.string.btn_take_photo),
+                getString(R.string.photo_from_gallery)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.photo_dialog_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        File photoFile = new File(getCacheDir(),
+                                "signalement_" + System.currentTimeMillis() + ".jpg");
+                        cameraPhotoUri = FileProvider.getUriForFile(this,
+                                getPackageName() + ".fileprovider", photoFile);
+                        takePhotoLauncher.launch(cameraPhotoUri);
+                    } else {
+                        pickImage.launch("image/*");
+                    }
+                })
+                .show();
     }
 
     private String selectedUrgency() {
