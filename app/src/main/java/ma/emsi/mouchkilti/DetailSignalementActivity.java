@@ -7,18 +7,22 @@
  */
 package ma.emsi.mouchkilti;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
+
 import androidx.appcompat.widget.PopupMenu;
 
-public class DetailSignalementActivity extends AppCompatActivity {
+public class DetailSignalementActivity extends BaseActivity {
 
     private TextView tvTitre, tvCategorie, tvLocalisation, tvDate, tvStatut, tvDesc;
+    private TextView tvPhotoPlaceholder;
+    private ImageView ivDetailPhoto;
     private Button btnSoutenir, btnActionsPopup, btnRetourDetail;
     private Signalement currentSignalement;
 
@@ -33,6 +37,8 @@ public class DetailSignalementActivity extends AppCompatActivity {
         tvDate = findViewById(R.id.tvDetailDate);
         tvStatut = findViewById(R.id.tvDetailStatut);
         tvDesc = findViewById(R.id.tvDetailDesc);
+        ivDetailPhoto = findViewById(R.id.ivDetailPhoto);
+        tvPhotoPlaceholder = findViewById(R.id.tvPhotoPlaceholder);
         btnSoutenir = findViewById(R.id.btnSoutenir);
         btnActionsPopup = findViewById(R.id.btnActionsPopup);
         btnRetourDetail = findViewById(R.id.btnRetourDetail);
@@ -48,6 +54,15 @@ public class DetailSignalementActivity extends AppCompatActivity {
                 tvStatut.setText("Statut : " + currentSignalement.getStatut());
                 tvDesc.setText(currentSignalement.getDescription());
                 btnSoutenir.setText("Je confirme ce problème (" + currentSignalement.getConfirmations() + " votes)");
+
+                String imageUri = currentSignalement.getImageUri();
+                if (imageUri != null && !imageUri.isEmpty()) {
+                    try {
+                        ivDetailPhoto.setImageURI(Uri.parse(imageUri));
+                        tvPhotoPlaceholder.setVisibility(View.GONE);
+                    } catch (Exception ignored) {
+                    }
+                }
             }
         }
 
