@@ -1,7 +1,7 @@
 /* 
  * Projet       : Mouchkilti - Signalement de problèmes urbains
  * Fichier      : MapSignalementsActivity.java 
- * Description  : Affichage interactif des points de signalements avec navigation vers les détails
+ * Description  : Carte OSM interactive avec un repère par signalement
  * Responsable(s) : 
  *   - Souhail BECHCHARI
  */
@@ -9,57 +9,77 @@ package ma.emsi.mouchkilti;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class MapSignalementsActivity extends AppCompatActivity {
+import org.osmdroid.api.IMapController;
+import org.osmdroid.config.Configuration;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
 
-    private Button btnMarker1, btnMarker2, btnMarker3, btnRetourListe;
+import java.util.ArrayList;
+
+public class MapSignalementsActivity extends BaseActivity {
+
+    private MapView mapView;
+    private ArrayList<Signalement> signalements;
 
     @Override
+    @SuppressWarnings("unchecked")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Configuration.getInstance().setUserAgentValue(getPackageName());
         setContentView(R.layout.activity_map_signalements);
 
-        btnMarker1 = findViewById(R.id.btnMarker1);
-        btnMarker2 = findViewById(R.id.btnMarker2);
-        btnMarker3 = findViewById(R.id.btnMarker3);
-        btnRetourListe = findViewById(R.id.btnRetourListe);
-
-        btnMarker1.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDetail("Gros nid-de-poule dangereux", "Voirie", "Bd Zerktouni, Casablanca", "En attente");
+        mapView = findViewById(R.id.mapView);
+        signalements = new ArrayList<>();
+        if (getIntent() != null && getIntent().hasExtra("SIGNALEMENT_LIST")) {
+            Object extra = getIntent().getSerializableExtra("SIGNALEMENT_LIST");
+            if (extra instanceof ArrayList) {
+                signalements = (ArrayList<Signalement>) extra;
             }
-        });
+        }
 
-        btnMarker2.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDetail("Lampadaire éteint depuis 1 semaine", "Éclairage", "Hay Riad, Rabat", "En cours");
-            }
-        });
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        mapView.setBuiltInZoomControls(true);
+        mapView.setMultiTouchControls(true);
 
-        btnMarker3.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openDetail("Accumulation d'ordures près de l'école", "Propreté", "Guéliz, Marrakech", "Résolu");
-            }
-        });
+        IMapController controller = mapView.getController();
+        controller.setZoom(6.0);
+        controller.setCenter(new GeoPoint(32.5, -7.0));
 
-        btnRetourListe.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
+        for (Signalement signalement : signalements) {
+            if (signalement.getLatitude() == 0 && signalement.getLongitude() == 0) {
+                continue;
             }
-        });
+            Marker marker = new Marker(mapView);
+            marker.setPosition(new GeoPoint(signalement.getLatitude(), signalement.getLongitude()));
+            marker.setTitle(signalement.getTitre());
+            marker.setSnippet(signalement.getLocalisation() + " — " + signalement.getStatut());
+            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+
+            Signalement current = signalement;
+            marker.setOnMarkerClickListener((m, v) -> {
+                Intent intent = new Intent(this, DetailSignalementActivity.class);
+                intent.putExtra("SIGNALEMENT_OBJ", current);
+                startActivity(intent);
+                return true;
+            });
+            mapView.getOverlays().add(marker);
+        }
+
+        findViewById(R.id.btnRetourListe).setOnClickListener(v -> finish());
     }
 
-    private void openDetail(String titre, String cat, String loc, String statut) {
-        Signalement sig = new Signalement("M1", titre, "Signalement sélectionné depuis la vue cartographique.", cat, loc, "Moyenne", "22/11/2026", statut, 2);
-        Intent intent = new Intent(MapSignalementsActivity.this, DetailSignalementActivity.class);
-        intent.putExtra("SIGNALEMENT_OBJ", sig);
-        startActivity(intent);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mapView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        mapView.onPause();
     }
 }
