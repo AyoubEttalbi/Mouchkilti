@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">16dp</dimen>
+    <dimen name="space_lg">24dp</dimen>
+    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_control">9dp</dimen>
+    <dimen name="pill_padding_h">10dp</dimen>
+    <dimen name="pill_padding_v">4dp</dimen>
+</resources>

@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1976D2</color>
-    <color name="primary_dark">#1565C0</color>
-    <color name="accent">#FF9800</color>
+    <color name="primary">#17324D</color>
+    <color name="primary_dark">#10243A</color>
+    <color name="accent">#A85F0B</color>
     <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
-    <color name="grey_light">#F5F5F5</color>
-    <color name="grey_dark">#616161</color>
-    <color name="status_pending_color">#FF9800</color>
-    <color name="status_in_progress_color">#2196F3</color>
-    <color name="status_resolved_color">#4CAF50</color>
+    <color name="black">#182738</color>
+    <color name="grey_light">#FCFAF6</color>
+    <color name="grey_dark">#5B6B7B</color>
+
+    <color name="ink">#182738</color>
+    <color name="faint">#8C99A6</color>
+    <color name="border">#E6E2D9</color>
+    <color name="primary_soft">#FBF0DF</color>
+    <color name="photo_bg">#EEE8DD</color>
+
+    <color name="status_pending_color">#B4690E</color>
+    <color name="status_in_progress_color">#185A82</color>
+    <color name="status_resolved_color">#1B6B43</color>
+    <color name="status_pending_bg">#FFF1D8</color>
+    <color name="status_in_progress_bg">#E6F0F8</color>
+    <color name="status_resolved_bg">#E5F2E8</color>
 </resources>
