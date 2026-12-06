@@ -19,9 +19,19 @@ public class Signalement implements Serializable {
     private String date;
     private String statut;
     private int confirmations;
+    private String imageUri;
+    private double latitude;
+    private double longitude;
 
-    public Signalement(String id, String titre, String description, String categorie, 
+    public Signalement(String id, String titre, String description, String categorie,
                        String localisation, String urgence, String date, String statut, int confirmations) {
+        this(id, titre, description, categorie, localisation, urgence, date, statut,
+                confirmations, null, 0, 0);
+    }
+
+    public Signalement(String id, String titre, String description, String categorie,
+                       String localisation, String urgence, String date, String statut, int confirmations,
+                       String imageUri, double latitude, double longitude) {
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -31,6 +41,9 @@ public class Signalement implements Serializable {
         this.date = date;
         this.statut = statut;
         this.confirmations = confirmations;
+        this.imageUri = imageUri;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public String getId() { return id; }
@@ -42,6 +55,9 @@ public class Signalement implements Serializable {
     public String getDate() { return date; }
     public String getStatut() { return statut; }
     public int getConfirmations() { return confirmations; }
+    public String getImageUri() { return imageUri; }
+    public double getLatitude() { return latitude; }
+    public double getLongitude() { return longitude; }
 
     public void incrementConfirmations() {
         this.confirmations++;
