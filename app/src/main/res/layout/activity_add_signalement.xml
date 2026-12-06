@@ -22,42 +22,44 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/space_md">
 
             <EditText
                 android:id="@+id/etTitre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_title"
+                android:background="@drawable/bg_field"
+                android:padding="@dimen/space_md"
                 android:minHeight="48dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/space_md" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Catégorie du problème :"
-                android:textStyle="bold"
-                android:layout_marginBottom="4dp" />
+                android:textAppearance="@style/TextAppearance.Mouchkilti.Label"
+                android:layout_marginBottom="@dimen/space_xs" />
 
             <Spinner
                 android:id="@+id/spCategorie"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="@dimen/space_md"
                 android:background="@android:drawable/btn_dropdown" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/city_label"
-                android:textStyle="bold"
-                android:layout_marginBottom="4dp" />
+                android:textAppearance="@style/TextAppearance.Mouchkilti.Label"
+                android:layout_marginBottom="@dimen/space_xs" />
 
             <Spinner
                 android:id="@+id/spVille"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="@dimen/space_md"
                 android:background="@android:drawable/btn_dropdown" />
 
             <EditText
@@ -67,29 +69,33 @@
                 android:hint="@string/hint_description"
                 android:inputType="textMultiLine"
                 android:lines="3"
-                android:layout_marginBottom="12dp" />
+                android:background="@drawable/bg_field"
+                android:padding="@dimen/space_md"
+                android:layout_marginBottom="@dimen/space_md" />
 
             <EditText
                 android:id="@+id/etLocalisation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_location"
+                android:background="@drawable/bg_field"
+                android:padding="@dimen/space_md"
                 android:minHeight="48dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/space_md" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/urgency_level"
-                android:textStyle="bold"
-                android:layout_marginBottom="4dp" />
+                android:textAppearance="@style/TextAppearance.Mouchkilti.Label"
+                android:layout_marginBottom="@dimen/space_xs" />
 
             <RadioGroup
                 android:id="@+id/rgUrgence"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="@dimen/space_md">
 
                 <RadioButton
                     android:id="@+id/rbFaible"
@@ -113,10 +119,11 @@
 
             <Button
                 android:id="@+id/btnPhoto"
+                style="@style/Widget.Mouchkilti.Button.Secondary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/btn_add_photo"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/space_sm" />
 
             <ImageView
                 android:id="@+id/ivPhotoPreview"
@@ -125,17 +132,18 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone"
                 android:contentDescription="@string/btn_add_photo"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/space_md" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/space_lg">
 
                 <Button
                     android:id="@+id/btnDate"
+                    style="@style/Widget.Mouchkilti.Button.Secondary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/btn_select_date" />
@@ -144,18 +152,17 @@
                     android:id="@+id/tvDateAffichee"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:textColor="@color/black" />
+                    android:layout_marginStart="@dimen/space_md"
+                    android:textColor="@color/ink" />
             </LinearLayout>
 
             <Button
                 android:id="@+id/btnSubmit"
+                style="@style/Widget.Mouchkilti.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/btn_add_report"
-                android:backgroundTint="@color/primary"
-                android:textColor="@color/white"
-                android:padding="12dp" />
+                android:padding="@dimen/space_md" />
 
         </LinearLayout>
     </LinearLayout>

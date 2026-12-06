@@ -40,11 +40,11 @@
 
         <Button
             android:id="@+id/btnFermerMesSig"
+            style="@style/Widget.Mouchkilti.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Fermer"
-            android:backgroundTint="@color/grey_dark"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="@dimen/space_sm" />
 
     </LinearLayout>
 </LinearLayout>
