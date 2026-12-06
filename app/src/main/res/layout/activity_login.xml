@@ -61,12 +61,11 @@
 
         <Button
             android:id="@+id/btnLogin"
+            style="@style/Widget.Mouchkilti.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/btn_login"
-            android:backgroundTint="@color/primary"
-            android:textColor="@color/white"
-            android:padding="12dp" />
+            android:padding="@dimen/space_md" />
 
     </LinearLayout>
 </LinearLayout>
