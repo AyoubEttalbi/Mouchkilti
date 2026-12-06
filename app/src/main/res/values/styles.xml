@@ -29,6 +29,12 @@
         <item name="android:textColor">@color/faint</item>
     </style>
 
+    <style name="ThemeOverlay.Mouchkilti.Popup" parent="ThemeOverlay.MaterialComponents.Light">
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="android:colorBackground">@color/white</item>
+    </style>
+
     <style name="Widget.Mouchkilti.Status" parent="">
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
