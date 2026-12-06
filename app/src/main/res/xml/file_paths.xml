@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 
+  Projet       : Mouchkilti - Signalement de problèmes urbains
+  Fichier      : file_paths.xml
+  Description  : Dossier partagé pour les photos prises avec l'appareil photo
+  Responsable(s) : 
+    - Ayoub ETTALBI
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="photos" path="." />
+</paths>
