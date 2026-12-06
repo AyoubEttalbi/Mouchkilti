@@ -22,10 +22,10 @@
 
     <Button
         android:id="@+id/btnRetourListe"
+        style="@style/Widget.Mouchkilti.Button.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
-        android:text="Retour à la liste"
-        android:backgroundTint="@color/grey_dark" />
+        android:text="Retour à la liste" />
 
 </LinearLayout>
