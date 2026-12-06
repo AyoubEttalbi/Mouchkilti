@@ -13,6 +13,9 @@
     <string name="btn_support">Je confirme ce problème (+1)</string>
     <string name="btn_select_date">Sélectionner la date</string>
     <string name="btn_take_photo">Prendre une photo</string>
+    <string name="btn_add_photo">Ajouter une photo</string>
+    <string name="city_label">Ville :</string>
+    <string name="new_report_added">Signalement ajouté à la liste</string>
 
     <string name="hint_email">Adresse Email</string>
     <string name="hint_password">Mot de passe</string>

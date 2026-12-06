@@ -14,10 +14,9 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 
-public class MesSignalementsActivity extends AppCompatActivity {
+public class MesSignalementsActivity extends BaseActivity {
 
     private static final String TAG = "Mouchkilti_Lifecycle";
     private ListView lvMesSignalements;
@@ -43,8 +42,8 @@ public class MesSignalementsActivity extends AppCompatActivity {
 
         // Données fictives personnelles
         mesList = new ArrayList<>();
-        mesList.add(new Signalement("101", "Mon signalement : Poubelles débordantes", "Déchets accumulés devant mon immeuble.", "Propreté", "Rabat, Hassan", "Faible", "21/11/2026", "En attente", 2));
-        mesList.add(new Signalement("102", "Mon signalement : Fuite canalisation", "Fuite d'eau sur le trottoir.", "Eau & Assainissement", "Rabat, Agdal", "Urgente", "19/11/2026", "En cours", 7));
+        mesList.add(new Signalement("101", "Mon signalement : Poubelles débordantes", "Déchets accumulés devant mon immeuble.", "Propreté", "Rabat, Hassan", "Faible", "21/11/2026", "En attente", 2, null, 34.0209, -6.8416));
+        mesList.add(new Signalement("102", "Mon signalement : Fuite canalisation", "Fuite d'eau sur le trottoir.", "Eau & Assainissement", "Rabat, Agdal", "Urgente", "19/11/2026", "En cours", 7, null, 34.0209, -6.8416));
 
         adapter = new SignalementAdapter(this, mesList);
         lvMesSignalements.setAdapter(adapter);
