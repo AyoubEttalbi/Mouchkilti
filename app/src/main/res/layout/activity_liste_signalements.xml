@@ -12,6 +12,8 @@
     android:orientation="vertical"
     android:background="@color/grey_light">
 
+    <include layout="@layout/app_bar" />
+
     <TextView
         android:id="@+id/tvWelcomeUser"
         android:layout_width="match_parent"
@@ -33,7 +35,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Carte des Incidents"
+            android:text="Voir la carte"
             android:layout_marginEnd="4dp" />
 
         <Button
@@ -41,14 +43,15 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="+ Nouveau Signalement"
+            android:text="+ Ajouter"
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
     <ListView
         android:id="@+id/lvSignalements"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:divider="@color/grey_light"
         android:dividerHeight="6dp"
         android:padding="8dp" />
