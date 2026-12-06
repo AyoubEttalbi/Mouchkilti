@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.content.ContextCompat;
 
 public class DetailSignalementActivity extends BaseActivity {
 
@@ -51,7 +52,18 @@ public class DetailSignalementActivity extends BaseActivity {
                 tvCategorie.setText("Catégorie : " + currentSignalement.getCategorie());
                 tvLocalisation.setText("Lieu : " + currentSignalement.getLocalisation());
                 tvDate.setText("Date : " + currentSignalement.getDate());
-                tvStatut.setText("Statut : " + currentSignalement.getStatut());
+                String statut = currentSignalement.getStatut();
+                tvStatut.setText("Statut : " + statut);
+                if ("Résolu".equals(statut)) {
+                    tvStatut.setBackgroundResource(R.drawable.bg_pill_resolved);
+                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_resolved_color));
+                } else if ("En cours".equals(statut)) {
+                    tvStatut.setBackgroundResource(R.drawable.bg_pill_progress);
+                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_in_progress_color));
+                } else {
+                    tvStatut.setBackgroundResource(R.drawable.bg_pill_pending);
+                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_pending_color));
+                }
                 tvDesc.setText(currentSignalement.getDescription());
                 btnSoutenir.setText("Je confirme ce problème (" + currentSignalement.getConfirmations() + " votes)");
 

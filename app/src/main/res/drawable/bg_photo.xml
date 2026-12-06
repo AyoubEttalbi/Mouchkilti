@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : Mouchkilti - Signalement de problèmes urbains
+  Fichier      : bg_photo.xml
+  Description  : Cadre de la photo du constat
+  Responsable(s) :
+    - Yassine Lamghari El Kossori
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/photo_bg" />
+    <corners android:radius="@dimen/radius_card" />
+</shape>
