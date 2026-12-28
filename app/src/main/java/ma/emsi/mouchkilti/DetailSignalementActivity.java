@@ -26,11 +26,14 @@ public class DetailSignalementActivity extends BaseActivity {
     private ImageView ivDetailPhoto;
     private Button btnSoutenir, btnActionsPopup, btnRetourDetail;
     private Signalement currentSignalement;
+    private DatabaseHelper db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_signalement);
+
+        db = new DatabaseHelper(this);
 
         tvTitre = findViewById(R.id.tvDetailTitre);
         tvCategorie = findViewById(R.id.tvDetailCategorie);
@@ -83,8 +86,9 @@ public class DetailSignalementActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 if (currentSignalement != null) {
+                    int votes = db.incrementConfirmations(currentSignalement.getId());
                     currentSignalement.incrementConfirmations();
-                    btnSoutenir.setText("Je confirme ce problème (" + currentSignalement.getConfirmations() + " votes)");
+                    btnSoutenir.setText("Je confirme ce problème (" + votes + " votes)");
                     Toast.makeText(DetailSignalementActivity.this, "Merci pour votre confirmation citoyenne !", Toast.LENGTH_SHORT).show();
                 }
             }
@@ -108,11 +112,14 @@ public class DetailSignalementActivity extends BaseActivity {
             }
         });
 
-        btnRetourDetail.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        btnRetourDetail.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (db != null) {
+            db.close();
+        }
     }
 }
