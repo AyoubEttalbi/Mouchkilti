@@ -1,8 +1,8 @@
-/* 
+/*
  * Projet       : Mouchkilti - Signalement de problèmes urbains
- * Fichier      : Signalement.java 
- * Description  : Modèle de données pour un signalement urbain
- * Responsable(s) : 
+ * Fichier      : Signalement.java
+ * Description  : Modèle de données d'un signalement urbain
+ * Responsable(s) :
  *   - Ayoub ETTALBI
  */
 package ma.emsi.mouchkilti;
@@ -20,18 +20,14 @@ public class Signalement implements Serializable {
     private String statut;
     private int confirmations;
     private String imageUri;
+    private String auteurEmail;
     private double latitude;
     private double longitude;
 
     public Signalement(String id, String titre, String description, String categorie,
-                       String localisation, String urgence, String date, String statut, int confirmations) {
-        this(id, titre, description, categorie, localisation, urgence, date, statut,
-                confirmations, null, 0, 0);
-    }
-
-    public Signalement(String id, String titre, String description, String categorie,
-                       String localisation, String urgence, String date, String statut, int confirmations,
-                       String imageUri, double latitude, double longitude) {
+                       String localisation, String urgence, String date, String statut,
+                       int confirmations, String imageUri, double latitude, double longitude,
+                       String auteurEmail) {
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -44,6 +40,7 @@ public class Signalement implements Serializable {
         this.imageUri = imageUri;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.auteurEmail = auteurEmail;
     }
 
     public String getId() { return id; }
@@ -58,13 +55,9 @@ public class Signalement implements Serializable {
     public String getImageUri() { return imageUri; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
+    public String getAuteurEmail() { return auteurEmail; }
 
     public void incrementConfirmations() {
-        this.confirmations++;
-    }
-
-    @Override
-    public String toString() {
-        return titre + " [" + categorie + "] - Statut: " + statut;
+        confirmations++;
     }
 }
