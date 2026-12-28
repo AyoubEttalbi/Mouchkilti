@@ -23,22 +23,17 @@ public class MapSignalementsActivity extends BaseActivity {
 
     private MapView mapView;
     private ArrayList<Signalement> signalements;
+    private DatabaseHelper db;
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Configuration.getInstance().setUserAgentValue(getPackageName());
         setContentView(R.layout.activity_map_signalements);
 
+        db = new DatabaseHelper(this);
         mapView = findViewById(R.id.mapView);
-        signalements = new ArrayList<>();
-        if (getIntent() != null && getIntent().hasExtra("SIGNALEMENT_LIST")) {
-            Object extra = getIntent().getSerializableExtra("SIGNALEMENT_LIST");
-            if (extra instanceof ArrayList) {
-                signalements = (ArrayList<Signalement>) extra;
-            }
-        }
+        signalements = db.getAll();
 
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setBuiltInZoomControls(true);
@@ -81,5 +76,13 @@ public class MapSignalementsActivity extends BaseActivity {
     protected void onPause() {
         super.onPause();
         mapView.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (db != null) {
+            db.close();
+        }
     }
 }
