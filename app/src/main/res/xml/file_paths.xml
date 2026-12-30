@@ -5,5 +5,5 @@
   Description  : Dossier partagé pour les photos prises avec l'appareil photo
 -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <cache-path name="photos" path="." />
+    <files-path name="photos" path="." />
 </paths>

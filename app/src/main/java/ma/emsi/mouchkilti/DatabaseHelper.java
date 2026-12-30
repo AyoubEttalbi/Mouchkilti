@@ -106,11 +106,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    public int incrementConfirmations(String id) {
+    public void incrementConfirmations(String id) {
         getWritableDatabase().execSQL(
                 "UPDATE " + TABLE + " SET confirmations = confirmations + 1 WHERE id = ?",
                 new Object[]{id});
-        Signalement s = getById(id);
-        return s == null ? 0 : s.getConfirmations();
     }
 }

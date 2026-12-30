@@ -49,8 +49,8 @@ public class AddSignalementActivity extends BaseActivity {
     private Uri cameraUri;
     private DatabaseHelper db;
 
-    private final ActivityResultLauncher<String> pickImage =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), this::showPhoto);
+    private final ActivityResultLauncher<String[]> pickImage =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::keepGalleryPhoto);
 
     private final ActivityResultLauncher<Uri> takePhoto =
             registerForActivityResult(new ActivityResultContracts.TakePicture(),
@@ -79,11 +79,33 @@ public class AddSignalementActivity extends BaseActivity {
         fillSpinner(spVille, VILLES);
 
         date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+        if (savedInstanceState != null) { // rotation de l'écran
+            date = savedInstanceState.getString("date");
+            String uri = savedInstanceState.getString("imageUri");
+            if (uri != null) showPhoto(Uri.parse(uri));
+            String camera = savedInstanceState.getString("cameraUri");
+            if (camera != null) cameraUri = Uri.parse(camera);
+        }
         setDateText();
 
         btnPhoto.setOnClickListener(v -> choosePhoto());
         btnDate.setOnClickListener(v -> pickDate());
         btnSubmit.setOnClickListener(v -> submit());
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("date", date);
+        outState.putString("imageUri", imageUri);
+        if (cameraUri != null) outState.putString("cameraUri", cameraUri.toString());
+    }
+
+    // Garde le droit de lire la photo après la fermeture de l'application
+    private void keepGalleryPhoto(Uri uri) {
+        if (uri == null) return;
+        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        showPhoto(uri);
     }
 
     private void fillSpinner(Spinner spinner, String... items) {
@@ -108,12 +130,12 @@ public class AddSignalementActivity extends BaseActivity {
                 .setTitle(R.string.photo_dialog_title)
                 .setItems(options, (dialog, which) -> {
                     if (which == 0) {
-                        File file = new File(getCacheDir(), "photo_" + System.currentTimeMillis() + ".jpg");
+                        File file = new File(getFilesDir(), "photo_" + System.currentTimeMillis() + ".jpg");
                         cameraUri = FileProvider.getUriForFile(this,
                                 getPackageName() + ".fileprovider", file);
                         takePhoto.launch(cameraUri);
                     } else {
-                        pickImage.launch("image/*");
+                        pickImage.launch(new String[]{"image/*"});
                     }
                 })
                 .show();
@@ -122,7 +144,7 @@ public class AddSignalementActivity extends BaseActivity {
     private void pickDate() {
         Calendar c = Calendar.getInstance();
         new DatePickerDialog(this, (view, y, m, d) -> {
-            date = d + "/" + (m + 1) + "/" + y;
+            date = String.format(Locale.getDefault(), "%02d/%02d/%d", d, m + 1, y);
             setDateText();
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
@@ -143,10 +165,11 @@ public class AddSignalementActivity extends BaseActivity {
 
         int i = spVille.getSelectedItemPosition();
         String auteur = getIntent().getStringExtra("USER_EMAIL");
-        final Signalement s = new Signalement(
+        Signalement s = new Signalement(
                 String.valueOf(System.currentTimeMillis()), titre, desc,
                 spCategorie.getSelectedItem().toString(), loc + ", " + VILLES[i],
-                urgency(), date, "En attente", 0, imageUri, LAT[i], LON[i], auteur);
+                urgency(), date, "En attente", 0, imageUri,
+                LAT[i] + (Math.random() - 0.5) / 50, LON[i] + (Math.random() - 0.5) / 50, auteur);
 
         new AlertDialog.Builder(this)
                 .setTitle("Confirmation du signalement")
@@ -156,9 +179,7 @@ public class AddSignalementActivity extends BaseActivity {
                         Toast.makeText(this, "Erreur d'enregistrement", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    Intent result = new Intent();
-                    result.putExtra("NEW_SIGNALEMENT", s);
-                    setResult(RESULT_OK, result);
+                    setResult(RESULT_OK);
                     finish();
                 })
                 .setNegativeButton("Annuler", null)

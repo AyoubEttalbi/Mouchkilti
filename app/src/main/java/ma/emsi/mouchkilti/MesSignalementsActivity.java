@@ -46,10 +46,10 @@ public class MesSignalementsActivity extends BaseActivity {
 
     private void seedMine() {
         if (!db.getByAuteur(email).isEmpty()) return;
-        db.ajouter(new Signalement("101", "Mon signalement : Poubelles débordantes",
+        db.ajouter(new Signalement(email + "-1", "Mon signalement : Poubelles débordantes",
                 "Déchets accumulés devant mon immeuble.", "Propreté", "Rabat, Hassan",
                 "Faible", "21/11/2026", "En attente", 2, null, 34.0209, -6.8416, email));
-        db.ajouter(new Signalement("102", "Mon signalement : Fuite canalisation",
+        db.ajouter(new Signalement(email + "-2", "Mon signalement : Fuite canalisation",
                 "Fuite d'eau sur le trottoir.", "Eau & Assainissement", "Rabat, Agdal",
                 "Urgente", "19/11/2026", "En cours", 7, null, 34.0209, -6.8416, email));
     }

@@ -5,9 +5,7 @@
  */
 package ma.emsi.mouchkilti;
 
-import java.io.Serializable;
-
-public class Signalement implements Serializable {
+public class Signalement {
     private String id;
     private String titre;
     private String description;
@@ -54,8 +52,4 @@ public class Signalement implements Serializable {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public String getAuteurEmail() { return auteurEmail; }
-
-    public void incrementConfirmations() {
-        confirmations++;
-    }
 }
