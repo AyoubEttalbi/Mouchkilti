@@ -9,117 +9,85 @@ package ma.emsi.mouchkilti;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.widget.PopupMenu;
-import androidx.core.content.ContextCompat;
 
 public class DetailSignalementActivity extends BaseActivity {
 
-    private TextView tvTitre, tvCategorie, tvLocalisation, tvDate, tvStatut, tvDesc;
-    private TextView tvPhotoPlaceholder;
-    private ImageView ivDetailPhoto;
-    private Button btnSoutenir, btnActionsPopup, btnRetourDetail;
-    private Signalement currentSignalement;
     private DatabaseHelper db;
+    private Button btnSoutenir;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_signalement);
-
         db = new DatabaseHelper(this);
 
-        tvTitre = findViewById(R.id.tvDetailTitre);
-        tvCategorie = findViewById(R.id.tvDetailCategorie);
-        tvLocalisation = findViewById(R.id.tvDetailLocalisation);
-        tvDate = findViewById(R.id.tvDetailDate);
-        tvStatut = findViewById(R.id.tvDetailStatut);
-        tvDesc = findViewById(R.id.tvDetailDesc);
-        ivDetailPhoto = findViewById(R.id.ivDetailPhoto);
-        tvPhotoPlaceholder = findViewById(R.id.tvPhotoPlaceholder);
-        btnSoutenir = findViewById(R.id.btnSoutenir);
-        btnActionsPopup = findViewById(R.id.btnActionsPopup);
-        btnRetourDetail = findViewById(R.id.btnRetourDetail);
-
-        // Reception de l'objet transmis via Intent
-        if (getIntent() != null && getIntent().hasExtra("SIGNALEMENT_OBJ")) {
-            currentSignalement = (Signalement) getIntent().getSerializableExtra("SIGNALEMENT_OBJ");
-            if (currentSignalement != null) {
-                tvTitre.setText(currentSignalement.getTitre());
-                tvCategorie.setText("Catégorie : " + currentSignalement.getCategorie());
-                tvLocalisation.setText("Lieu : " + currentSignalement.getLocalisation());
-                tvDate.setText("Date : " + currentSignalement.getDate());
-                String statut = currentSignalement.getStatut();
-                tvStatut.setText("Statut : " + statut);
-                if ("Résolu".equals(statut)) {
-                    tvStatut.setBackgroundResource(R.drawable.bg_pill_resolved);
-                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_resolved_color));
-                } else if ("En cours".equals(statut)) {
-                    tvStatut.setBackgroundResource(R.drawable.bg_pill_progress);
-                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_in_progress_color));
-                } else {
-                    tvStatut.setBackgroundResource(R.drawable.bg_pill_pending);
-                    tvStatut.setTextColor(ContextCompat.getColor(this, R.color.status_pending_color));
-                }
-                tvDesc.setText(currentSignalement.getDescription());
-                btnSoutenir.setText("Je confirme ce problème (" + currentSignalement.getConfirmations() + " votes)");
-
-                String imageUri = currentSignalement.getImageUri();
-                if (imageUri != null && !imageUri.isEmpty()) {
-                    try {
-                        ivDetailPhoto.setImageURI(Uri.parse(imageUri));
-                        tvPhotoPlaceholder.setVisibility(View.GONE);
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
+        // Réception de l'identifiant transmis via Intent, lecture dans la base
+        String id = getIntent().getStringExtra("SIGNALEMENT_ID");
+        Signalement signalement = db.getById(id);
+        if (signalement == null) {
+            finish();
+            return;
         }
 
-        // Action de soutien (+1 vote)
-        btnSoutenir.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (currentSignalement != null) {
-                    int votes = db.incrementConfirmations(currentSignalement.getId());
-                    currentSignalement.incrementConfirmations();
-                    btnSoutenir.setText("Je confirme ce problème (" + votes + " votes)");
-                    Toast.makeText(DetailSignalementActivity.this, "Merci pour votre confirmation citoyenne !", Toast.LENGTH_SHORT).show();
-                }
-            }
+        setText(R.id.tvDetailTitre, signalement.getTitre());
+        setText(R.id.tvDetailCategorie, "Catégorie : " + signalement.getCategorie());
+        setText(R.id.tvDetailLocalisation, "Lieu : " + signalement.getLocalisation());
+        setText(R.id.tvDetailDate, "Date : " + signalement.getDate());
+        setText(R.id.tvDetailStatut, "Statut : " + signalement.getStatut());
+        SignalementAdapter.styleStatut(findViewById(R.id.tvDetailStatut), signalement.getStatut());
+        setText(R.id.tvDetailDesc, signalement.getDescription());
+        showPhoto(signalement.getImageUri());
+
+        btnSoutenir = findViewById(R.id.btnSoutenir);
+        showVotes(signalement.getConfirmations());
+        btnSoutenir.setOnClickListener(v -> {
+            db.incrementConfirmations(id);
+            showVotes(db.getById(id).getConfirmations());
+            btnSoutenir.setEnabled(false); // un seul vote par consultation
+            Toast.makeText(this, "Merci pour votre confirmation citoyenne !", Toast.LENGTH_SHORT).show();
         });
 
-        // PopupMenu
-        btnActionsPopup.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                PopupMenu popup = new PopupMenu(DetailSignalementActivity.this, btnActionsPopup);
-                popup.getMenu().add("Partager le signalement");
-                popup.getMenu().add("Signaler comme faux incident");
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        Toast.makeText(DetailSignalementActivity.this, item.getTitle() + " effectué", Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                });
-                popup.show();
-            }
-        });
+        findViewById(R.id.btnActionsPopup).setOnClickListener(this::showActions);
+        findViewById(R.id.btnRetourDetail).setOnClickListener(v -> finish());
+    }
 
-        btnRetourDetail.setOnClickListener(v -> finish());
+    private void setText(int viewId, String text) {
+        ((TextView) findViewById(viewId)).setText(text);
+    }
+
+    private void showVotes(int votes) {
+        btnSoutenir.setText("Je confirme ce problème (" + votes + " votes)");
+    }
+
+    private void showPhoto(String imageUri) {
+        if (imageUri == null) return;
+        ImageView photo = findViewById(R.id.ivDetailPhoto);
+        photo.setImageURI(Uri.parse(imageUri));
+        if (photo.getDrawable() != null) {
+            findViewById(R.id.tvPhotoPlaceholder).setVisibility(View.GONE);
+        }
+    }
+
+    private void showActions(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add("Partager le signalement");
+        popup.getMenu().add("Signaler comme faux incident");
+        popup.setOnMenuItemClickListener(item -> {
+            Toast.makeText(this, item.getTitle() + " effectué", Toast.LENGTH_SHORT).show();
+            return true;
+        });
+        popup.show();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (db != null) {
-            db.close();
-        }
+        db.close();
     }
 }
