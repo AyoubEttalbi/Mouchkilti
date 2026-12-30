@@ -41,6 +41,8 @@ public class LoginActivity extends BaseActivity {
 
         // Simple validation for academic demo
         Toast.makeText(this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
+        // Mémorise l'utilisateur connecté (pour les votes)
+        getSharedPreferences("mouchkilti", MODE_PRIVATE).edit().putString("email", email).apply();
         Intent intent = new Intent(this, ListeSignalementsActivity.class);
         intent.putExtra("USER_EMAIL", email);
         startActivity(intent);
