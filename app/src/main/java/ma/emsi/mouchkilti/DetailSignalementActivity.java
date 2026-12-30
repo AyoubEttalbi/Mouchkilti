@@ -7,6 +7,7 @@
  */
 package ma.emsi.mouchkilti;
 
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -46,10 +47,15 @@ public class DetailSignalementActivity extends BaseActivity {
 
         btnSoutenir = findViewById(R.id.btnSoutenir);
         showVotes(signalement.getConfirmations());
+        // Un seul vote par utilisateur et par signalement
+        SharedPreferences prefs = getSharedPreferences("mouchkilti", MODE_PRIVATE);
+        String voteKey = "vote:" + prefs.getString("email", "") + ":" + id;
+        btnSoutenir.setEnabled(!prefs.getBoolean(voteKey, false));
         btnSoutenir.setOnClickListener(v -> {
             db.incrementConfirmations(id);
             showVotes(db.getById(id).getConfirmations());
-            btnSoutenir.setEnabled(false); // un seul vote par consultation
+            prefs.edit().putBoolean(voteKey, true).apply();
+            btnSoutenir.setEnabled(false);
             Toast.makeText(this, "Merci pour votre confirmation citoyenne !", Toast.LENGTH_SHORT).show();
         });
 
