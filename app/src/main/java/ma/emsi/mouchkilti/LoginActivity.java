@@ -9,15 +9,13 @@ package ma.emsi.mouchkilti;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.view.View;
-import android.widget.Button;
+import android.util.Patterns;
 import android.widget.EditText;
 import android.widget.Toast;
+
 public class LoginActivity extends BaseActivity {
 
     private EditText etEmail, etPassword;
-    private Button btnLogin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,34 +24,31 @@ public class LoginActivity extends BaseActivity {
 
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        btnLogin = findViewById(R.id.btnLogin);
+        findViewById(R.id.btnLogin).setOnClickListener(v -> login());
+    }
 
-        btnLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String email = etEmail.getText().toString().trim();
-                String password = etPassword.getText().toString().trim();
+    private void login() {
+        String email = etEmail.getText().toString().trim();
 
-                if (TextUtils.isEmpty(email)) {
-                    etEmail.setError("Veuillez saisir votre email");
-                    etEmail.requestFocus();
-                    return;
-                }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError(etEmail, "Veuillez saisir un email valide");
+            return;
+        }
+        if (etPassword.getText().toString().trim().isEmpty()) {
+            showError(etPassword, "Veuillez saisir votre mot de passe");
+            return;
+        }
 
-                if (TextUtils.isEmpty(password)) {
-                    etPassword.setError("Veuillez saisir votre mot de passe");
-                    etPassword.requestFocus();
-                    return;
-                }
+        // Simple validation for academic demo
+        Toast.makeText(this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, ListeSignalementsActivity.class);
+        intent.putExtra("USER_EMAIL", email);
+        startActivity(intent);
+        finish();
+    }
 
-                // Simple validation for academic demo
-                Toast.makeText(LoginActivity.this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(LoginActivity.this, ListeSignalementsActivity.class);
-                intent.putExtra("USER_EMAIL", email);
-                startActivity(intent);
-                finish();
-            }
-        });
+    private void showError(EditText field, String message) {
+        field.setError(message);
+        field.requestFocus();
     }
 }
