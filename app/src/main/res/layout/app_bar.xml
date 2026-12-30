@@ -3,8 +3,6 @@
   Projet       : Mouchkilti - Signalement de problèmes urbains
   Fichier      : app_bar.xml
   Description  : Barre d'outils commune aux activités
-  Responsable(s) : 
-    - Ayoub ETTALBI
 -->
 <androidx.appcompat.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

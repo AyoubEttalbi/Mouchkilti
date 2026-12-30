@@ -8,16 +8,15 @@
 package ma.emsi.mouchkilti;
 
 import android.app.DatePickerDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -133,11 +132,11 @@ public class AddSignalementActivity extends BaseActivity {
         String desc = etDescription.getText().toString().trim();
         String loc = etLocalisation.getText().toString().trim();
 
-        if (TextUtils.isEmpty(titre)) {
+        if (titre.isEmpty()) {
             etTitre.setError("Le titre est obligatoire");
             return;
         }
-        if (TextUtils.isEmpty(loc)) {
+        if (loc.isEmpty()) {
             etLocalisation.setError("La localisation est requise");
             return;
         }
@@ -152,7 +151,7 @@ public class AddSignalementActivity extends BaseActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Confirmation du signalement")
                 .setMessage("Voulez-vous vraiment publier ce problème urbain ?")
-                .setPositiveButton("Oui, publier", (DialogInterface d, int w) -> {
+                .setPositiveButton("Oui, publier", (d, w) -> {
                     if (db.ajouter(s) == -1) {
                         Toast.makeText(this, "Erreur d'enregistrement", Toast.LENGTH_SHORT).show();
                         return;
@@ -167,10 +166,8 @@ public class AddSignalementActivity extends BaseActivity {
     }
 
     private String urgency() {
-        int id = rgUrgence.getCheckedRadioButtonId();
-        if (id == R.id.rbFaible) return "Faible";
-        if (id == R.id.rbUrgente) return "Urgente";
-        return "Moyenne";
+        RadioButton choix = findViewById(rgUrgence.getCheckedRadioButtonId());
+        return choix.getText().toString();
     }
 
     @Override

@@ -2,8 +2,6 @@
  * Projet       : Mouchkilti - Signalement de problèmes urbains
  * Fichier      : DatabaseHelper.java
  * Description  : Base SQLite, opérations CRUD et données initiales
- * Responsable(s) :
- *   - Ayoub ETTALBI
  */
 package ma.emsi.mouchkilti;
 

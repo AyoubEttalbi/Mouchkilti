@@ -2,8 +2,6 @@
  * Projet       : Mouchkilti - Signalement de problèmes urbains
  * Fichier      : BaseActivity.java
  * Description  : Barre d'outils commune et marges système (Android 15/16)
- * Responsable(s) :
- *   - Ayoub ETTALBI
  */
 package ma.emsi.mouchkilti;
 

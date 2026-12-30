@@ -41,7 +41,6 @@ public class MesSignalementsActivity extends BaseActivity {
         mesList = new ArrayList<>();
         adapter = new SignalementAdapter(this, mesList);
         ((ListView) findViewById(R.id.lvMesSignalements)).setAdapter(adapter);
-        refresh();
         findViewById(R.id.btnFermerMesSig).setOnClickListener(v -> finish());
     }
 

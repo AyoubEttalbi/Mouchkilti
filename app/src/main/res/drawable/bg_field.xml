@@ -3,8 +3,6 @@
   Projet       : Mouchkilti - Signalement de problèmes urbains
   Fichier      : bg_field.xml
   Description  : Fond des champs de saisie
-  Responsable(s) :
-    - Ayoub ETTALBI
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/white" />

@@ -2,8 +2,6 @@
  * Projet       : Mouchkilti - Signalement de problèmes urbains
  * Fichier      : Signalement.java
  * Description  : Modèle de données d'un signalement urbain
- * Responsable(s) :
- *   - Ayoub ETTALBI
  */
 package ma.emsi.mouchkilti;
 
