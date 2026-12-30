@@ -11,35 +11,24 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-
 import java.util.ArrayList;
 
 public class ListeSignalementsActivity extends BaseActivity {
 
-    private TextView tvWelcomeUser;
-    private ListView lvSignalements;
-    private Button btnAjouter, btnGoCarte;
-    private ArrayList<Signalement> signalementsList;
+    private final ArrayList<Signalement> signalementsList = new ArrayList<>();
     private SignalementAdapter adapter;
     private String userEmail = "Citoyen";
     private DatabaseHelper db;
 
     private final ActivityResultLauncher<Intent> addReportLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Signalement ajout = (Signalement) result.getData()
-                            .getSerializableExtra("NEW_SIGNALEMENT");
-                    if (ajout != null) {
-                        loadSignalements();
-                        Toast.makeText(this, R.string.new_report_added, Toast.LENGTH_SHORT).show();
-                    }
+                if (result.getResultCode() == RESULT_OK) {
+                    Toast.makeText(this, R.string.new_report_added, Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -47,39 +36,28 @@ public class ListeSignalementsActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_liste_signalements);
-
         db = new DatabaseHelper(this);
 
-        tvWelcomeUser = findViewById(R.id.tvWelcomeUser);
-        lvSignalements = findViewById(R.id.lvSignalements);
-        btnAjouter = findViewById(R.id.btnAjouter);
-        btnGoCarte = findViewById(R.id.btnGoCarte);
-
-        Intent received = getIntent();
-        if (received != null && received.hasExtra("USER_EMAIL")) {
-            userEmail = received.getStringExtra("USER_EMAIL");
+        if (getIntent().hasExtra("USER_EMAIL")) {
+            userEmail = getIntent().getStringExtra("USER_EMAIL");
         }
-        tvWelcomeUser.setText("Bienvenue : " + userEmail);
+        ((TextView) findViewById(R.id.tvWelcomeUser)).setText("Bienvenue : " + userEmail);
 
-        signalementsList = new ArrayList<>();
         adapter = new SignalementAdapter(this, signalementsList);
+        ListView lvSignalements = findViewById(R.id.lvSignalements);
         lvSignalements.setAdapter(adapter);
-        loadSignalements();
-
         lvSignalements.setOnItemClickListener((parent, view, position, id) -> {
-            Signalement selected = signalementsList.get(position);
-            Intent detailIntent = new Intent(this, DetailSignalementActivity.class);
-            detailIntent.putExtra("SIGNALEMENT_OBJ", selected);
-            startActivity(detailIntent);
+            Intent intent = new Intent(this, DetailSignalementActivity.class);
+            intent.putExtra("SIGNALEMENT_OBJ", signalementsList.get(position));
+            startActivity(intent);
         });
 
-        btnAjouter.setOnClickListener(v -> {
-            Intent addIntent = new Intent(this, AddSignalementActivity.class);
-            addIntent.putExtra("USER_EMAIL", userEmail);
-            addReportLauncher.launch(addIntent);
+        findViewById(R.id.btnAjouter).setOnClickListener(v -> {
+            Intent intent = new Intent(this, AddSignalementActivity.class);
+            intent.putExtra("USER_EMAIL", userEmail);
+            addReportLauncher.launch(intent);
         });
-
-        btnGoCarte.setOnClickListener(v -> openMap());
+        findViewById(R.id.btnGoCarte).setOnClickListener(v -> openMap());
     }
 
     private void loadSignalements() {
@@ -88,26 +66,21 @@ public class ListeSignalementsActivity extends BaseActivity {
         adapter.notifyDataSetChanged();
     }
 
+    // Appelée aussi à la première ouverture, après onCreate
     @Override
     protected void onResume() {
         super.onResume();
-        if (db != null && adapter != null) {
-            loadSignalements();
-        }
+        loadSignalements();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (db != null) {
-            db.close();
-        }
+        db.close();
     }
 
     private void openMap() {
-        Intent mapIntent = new Intent(this, MapSignalementsActivity.class);
-        mapIntent.putExtra("SIGNALEMENT_LIST", signalementsList);
-        startActivity(mapIntent);
+        startActivity(new Intent(this, MapSignalementsActivity.class));
     }
 
     @Override

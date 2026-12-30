@@ -13,9 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
-
 import androidx.core.content.ContextCompat;
-
 import java.util.List;
 
 public class SignalementAdapter extends ArrayAdapter<Signalement> {
@@ -31,29 +29,28 @@ public class SignalementAdapter extends ArrayAdapter<Signalement> {
         }
 
         Signalement item = getItem(position);
-        if (item != null) {
-            TextView tvTitre = convertView.findViewById(R.id.tvItemTitre);
-            TextView tvStatut = convertView.findViewById(R.id.tvItemStatut);
-            TextView tvCat = convertView.findViewById(R.id.tvItemCategorie);
-            TextView tvLoc = convertView.findViewById(R.id.tvItemLocalisation);
-
-            String statut = item.getStatut();
-            tvTitre.setText(item.getTitre());
-            tvStatut.setText(statut);
-            if ("Résolu".equals(statut)) {
-                tvStatut.setBackgroundResource(R.drawable.bg_pill_resolved);
-                tvStatut.setTextColor(ContextCompat.getColor(getContext(), R.color.status_resolved_color));
-            } else if ("En cours".equals(statut)) {
-                tvStatut.setBackgroundResource(R.drawable.bg_pill_progress);
-                tvStatut.setTextColor(ContextCompat.getColor(getContext(), R.color.status_in_progress_color));
-            } else {
-                tvStatut.setBackgroundResource(R.drawable.bg_pill_pending);
-                tvStatut.setTextColor(ContextCompat.getColor(getContext(), R.color.status_pending_color));
-            }
-            tvCat.setText("Catégorie : " + item.getCategorie());
-            tvLoc.setText("Lieu : " + item.getLocalisation());
-        }
+        TextView tvStatut = convertView.findViewById(R.id.tvItemStatut);
+        ((TextView) convertView.findViewById(R.id.tvItemTitre)).setText(item.getTitre());
+        ((TextView) convertView.findViewById(R.id.tvItemCategorie)).setText("Catégorie : " + item.getCategorie());
+        ((TextView) convertView.findViewById(R.id.tvItemLocalisation)).setText("Lieu : " + item.getLocalisation());
+        tvStatut.setText(item.getStatut());
+        styleStatut(tvStatut, item.getStatut());
 
         return convertView;
+    }
+
+    /** Couleurs de la pastille selon le statut (liste et détail). */
+    static void styleStatut(TextView view, String statut) {
+        int background = R.drawable.bg_pill_pending;
+        int color = R.color.status_pending_color;
+        if ("Résolu".equals(statut)) {
+            background = R.drawable.bg_pill_resolved;
+            color = R.color.status_resolved_color;
+        } else if ("En cours".equals(statut)) {
+            background = R.drawable.bg_pill_progress;
+            color = R.color.status_in_progress_color;
+        }
+        view.setBackgroundResource(background);
+        view.setTextColor(ContextCompat.getColor(view.getContext(), color));
     }
 }

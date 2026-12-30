@@ -17,12 +17,10 @@ import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
-import java.util.ArrayList;
 
 public class MapSignalementsActivity extends BaseActivity {
 
     private MapView mapView;
-    private ArrayList<Signalement> signalements;
     private DatabaseHelper db;
 
     @Override
@@ -33,7 +31,6 @@ public class MapSignalementsActivity extends BaseActivity {
 
         db = new DatabaseHelper(this);
         mapView = findViewById(R.id.mapView);
-        signalements = db.getAll();
 
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setBuiltInZoomControls(true);
@@ -43,33 +40,33 @@ public class MapSignalementsActivity extends BaseActivity {
         controller.setZoom(6.0);
         controller.setCenter(new GeoPoint(32.5, -7.0));
 
-        for (Signalement signalement : signalements) {
-            if (signalement.getLatitude() == 0 && signalement.getLongitude() == 0) {
-                continue;
-            }
+        findViewById(R.id.btnRetourListe).setOnClickListener(v -> finish());
+    }
+
+    // Recharge les repères à chaque retour sur la carte
+    private void showMarkers() {
+        mapView.getOverlays().clear();
+        for (Signalement signalement : db.getAll()) {
             Marker marker = new Marker(mapView);
             marker.setPosition(new GeoPoint(signalement.getLatitude(), signalement.getLongitude()));
             marker.setTitle(signalement.getTitre());
-            marker.setSnippet(signalement.getLocalisation() + " — " + signalement.getStatut());
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-
-            Signalement current = signalement;
             marker.setOnMarkerClickListener((m, v) -> {
                 Intent intent = new Intent(this, DetailSignalementActivity.class);
-                intent.putExtra("SIGNALEMENT_OBJ", current);
+                intent.putExtra("SIGNALEMENT_OBJ", signalement);
                 startActivity(intent);
                 return true;
             });
             mapView.getOverlays().add(marker);
         }
-
-        findViewById(R.id.btnRetourListe).setOnClickListener(v -> finish());
+        mapView.invalidate();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         mapView.onResume();
+        showMarkers();
     }
 
     @Override
