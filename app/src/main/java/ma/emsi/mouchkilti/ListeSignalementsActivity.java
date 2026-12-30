@@ -48,7 +48,7 @@ public class ListeSignalementsActivity extends BaseActivity {
         lvSignalements.setAdapter(adapter);
         lvSignalements.setOnItemClickListener((parent, view, position, id) -> {
             Intent intent = new Intent(this, DetailSignalementActivity.class);
-            intent.putExtra("SIGNALEMENT_OBJ", signalementsList.get(position));
+            intent.putExtra("SIGNALEMENT_ID", signalementsList.get(position).getId());
             startActivity(intent);
         });
 

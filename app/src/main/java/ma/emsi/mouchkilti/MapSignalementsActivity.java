@@ -53,7 +53,7 @@ public class MapSignalementsActivity extends BaseActivity {
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             marker.setOnMarkerClickListener((m, v) -> {
                 Intent intent = new Intent(this, DetailSignalementActivity.class);
-                intent.putExtra("SIGNALEMENT_OBJ", signalement);
+                intent.putExtra("SIGNALEMENT_ID", signalement.getId());
                 startActivity(intent);
                 return true;
             });
