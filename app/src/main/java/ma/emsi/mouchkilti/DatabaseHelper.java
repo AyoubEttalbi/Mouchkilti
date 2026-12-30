@@ -41,35 +41,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void seed(SQLiteDatabase db) {
-        add(db, "4", "Fuite d'eau importante sur trottoir", "L'eau potable coule abondamment sur le trottoir.",
+        insert(db, new Signalement("4", "Fuite d'eau importante sur trottoir", "L'eau potable coule abondamment sur le trottoir.",
                 "Eau & Assainissement", "Agdal, Rabat", "Urgente", "22/11/2026", "En attente",
-                8, PHOTO + "water_leak", 34.0209, -6.8416, "équipe");
-        add(db, "3", "Accumulation d'ordures près de l'école", "Poubelles débordantes non ramassées.",
-                "Propreté", "Guéliz, Marrakech", "Faible", "15/11/2026", "Résolu",
-                12, PHOTO + "garbage", 31.6295, -7.9811, "équipe");
-        add(db, "2", "Lampadaire éteint depuis 1 semaine", "Éclairage public totalement en panne dans la ruelle.",
-                "Éclairage", "Hay Riad, Rabat", "Moyenne", "18/11/2026", "En cours",
-                3, PHOTO + "streetlight", 34.0209, -6.8416, "équipe");
-        add(db, "1", "Gros nid-de-poule dangereux", "Un grand trou sur la chaussée causant des dégâts aux voitures.",
-                "Voirie", "Bd Zerktouni, Casablanca", "Urgente", "20/11/2026", "En attente",
-                5, PHOTO + "pothole", 33.5731, -7.5898, "équipe");
+                8, PHOTO + "water_leak", 33.9980, -6.8500, "équipe"));
+        insert(db, new Signalement("3", "Accumulation d'ordures près de l'école", "Poubelles débordantes non ramassées.",
+                "Propreté & Déchets", "Guéliz, Marrakech", "Faible", "15/11/2026", "Résolu",
+                12, PHOTO + "garbage", 31.6295, -7.9811, "équipe"));
+        insert(db, new Signalement("2", "Lampadaire éteint depuis 1 semaine", "Éclairage public totalement en panne dans la ruelle.",
+                "Éclairage Public", "Hay Riad, Rabat", "Moyenne", "18/11/2026", "En cours",
+                3, PHOTO + "streetlight", 33.9560, -6.8690, "équipe"));
+        insert(db, new Signalement("1", "Gros nid-de-poule dangereux", "Un grand trou sur la chaussée causant des dégâts aux voitures.",
+                "Voirie & Chaussée", "Bd Zerktouni, Casablanca", "Urgente", "20/11/2026", "En attente",
+                5, PHOTO + "pothole", 33.5731, -7.5898, "équipe"));
     }
 
     public long ajouter(Signalement s) {
-        return add(getWritableDatabase(), s.getId(), s.getTitre(), s.getDescription(),
-                s.getCategorie(), s.getLocalisation(), s.getUrgence(), s.getDate(), s.getStatut(),
-                s.getConfirmations(), s.getImageUri(), s.getLatitude(), s.getLongitude(), s.getAuteurEmail());
+        return insert(getWritableDatabase(), s);
     }
 
-    private long add(SQLiteDatabase db, String id, String titre, String desc, String cat,
-                     String loc, String urgence, String date, String statut, int votes,
-                     String image, double lat, double lon, String auteur) {
+    private long insert(SQLiteDatabase db, Signalement s) {
         ContentValues v = new ContentValues();
-        v.put("id", id); v.put("titre", titre); v.put("description", desc);
-        v.put("categorie", cat); v.put("localisation", loc); v.put("urgence", urgence);
-        v.put("date", date); v.put("statut", statut); v.put("confirmations", votes);
-        v.put("image_uri", image); v.put("latitude", lat); v.put("longitude", lon);
-        v.put("auteur_email", auteur);
+        v.put("id", s.getId());
+        v.put("titre", s.getTitre());
+        v.put("description", s.getDescription());
+        v.put("categorie", s.getCategorie());
+        v.put("localisation", s.getLocalisation());
+        v.put("urgence", s.getUrgence());
+        v.put("date", s.getDate());
+        v.put("statut", s.getStatut());
+        v.put("confirmations", s.getConfirmations());
+        v.put("image_uri", s.getImageUri());
+        v.put("latitude", s.getLatitude());
+        v.put("longitude", s.getLongitude());
+        v.put("auteur_email", s.getAuteurEmail());
         return db.insert(TABLE, null, v);
     }
 
@@ -81,28 +85,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return email == null ? new ArrayList<>() : read("auteur_email = ?", new String[]{email});
     }
 
+    /** Retourne null si l'identifiant n'existe pas. */
+    public Signalement getById(String id) {
+        ArrayList<Signalement> list = read("id = ?", new String[]{id});
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    // Les colonnes sont lues dans l'ordre de CREATE TABLE
     private ArrayList<Signalement> read(String where, String[] args) {
         ArrayList<Signalement> list = new ArrayList<>();
-        Cursor c = getReadableDatabase().query(TABLE, null, where, args, null, null, "rowid DESC");
-        try {
+        try (Cursor c = getReadableDatabase().query(TABLE, null, where, args, null, null, "rowid DESC")) {
             while (c.moveToNext()) {
                 list.add(new Signalement(
-                        c.getString(c.getColumnIndexOrThrow("id")),
-                        c.getString(c.getColumnIndexOrThrow("titre")),
-                        c.getString(c.getColumnIndexOrThrow("description")),
-                        c.getString(c.getColumnIndexOrThrow("categorie")),
-                        c.getString(c.getColumnIndexOrThrow("localisation")),
-                        c.getString(c.getColumnIndexOrThrow("urgence")),
-                        c.getString(c.getColumnIndexOrThrow("date")),
-                        c.getString(c.getColumnIndexOrThrow("statut")),
-                        c.getInt(c.getColumnIndexOrThrow("confirmations")),
-                        c.getString(c.getColumnIndexOrThrow("image_uri")),
-                        c.getDouble(c.getColumnIndexOrThrow("latitude")),
-                        c.getDouble(c.getColumnIndexOrThrow("longitude")),
-                        c.getString(c.getColumnIndexOrThrow("auteur_email"))));
+                        c.getString(0), c.getString(1), c.getString(2), c.getString(3),
+                        c.getString(4), c.getString(5), c.getString(6), c.getString(7),
+                        c.getInt(8), c.getString(9), c.getDouble(10), c.getDouble(11),
+                        c.getString(12)));
             }
-        } finally {
-            c.close();
         }
         return list;
     }
@@ -111,12 +110,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().execSQL(
                 "UPDATE " + TABLE + " SET confirmations = confirmations + 1 WHERE id = ?",
                 new Object[]{id});
-        Cursor c = getReadableDatabase().query(TABLE, new String[]{"confirmations"},
-                "id = ?", new String[]{id}, null, null, null);
-        try {
-            return c.moveToFirst() ? c.getInt(0) : 0;
-        } finally {
-            c.close();
-        }
+        Signalement s = getById(id);
+        return s == null ? 0 : s.getConfirmations();
     }
 }
